@@ -1,0 +1,620 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<link rel="icon" href="data:,">
+<title>ふぉ〜ゆ〜公演・チケット予定一覧</title>
+<style>
+:root{
+  color-scheme:light dark;
+  --bg:#edf1f7;--surface:#fff;--surface-alt:#f2f5fa;--text:#141f36;--dim:#44536d;
+  --border:#d3dcea;--accent:#22365e;--accent-soft:#e3eaf6;--on-accent:#fff;
+  --red:#c81e3a;--red-bg:#fdecef;--amber:#a85b07;--amber-bg:#fdf0dd;
+  --green:#0f766e;--green-bg:#e0f2ef;--gray-bg:#e9edf3;--sky:#0284c7;
+  --cat-concert:#6d28d9;--cat-concert-bg:#f0e9fd;--cat-stage:#0f766e;--cat-stage-bg:#e0f2ef;
+  --cat-event:#b45309;--cat-event-bg:#fdf0dd;
+  --shadow:0 1px 2px rgb(23 35 59/.05),0 8px 24px -16px rgb(23 35 59/.18);--radius:16px;
+}
+@media (prefers-color-scheme:dark){
+  :root{--bg:#0c1322;--surface:#141f36;--surface-alt:#1b2947;--text:#eef3fb;--dim:#bccbe2;
+  --border:#2e4066;--accent:#f0b429;--accent-soft:#2a3350;--on-accent:#17233b;
+  --red:#ff8fa0;--red-bg:#3d1a24;--amber:#fbbf24;--amber-bg:#3a2c10;--green:#5fd3c4;
+  --green-bg:#123832;--gray-bg:#22314f;--sky:#38bdf8;
+  --cat-concert:#c4b5fd;--cat-concert-bg:#2e2450;--cat-stage:#5fd3c4;--cat-stage-bg:#123832;
+  --cat-event:#fbbf24;--cat-event-bg:#3a2c10;
+  --shadow:0 1px 2px rgb(0 0 0/.3),0 8px 24px -16px rgb(0 0 0/.6);}
+}
+*{box-sizing:border-box}
+html,body{overflow-x:clip}
+body{margin:0;background:var(--bg);color:var(--text);
+  font-family:"Hiragino Sans","Hiragino Kaku Gothic ProN",system-ui,sans-serif;
+  -webkit-font-smoothing:antialiased;-webkit-tap-highlight-color:transparent}
+h1,h2,h3,h4,p,ul{margin:0}ul{padding:0;list-style:none}
+button{font:inherit;cursor:pointer;color:inherit;background:none;border:none;min-height:36px}
+button:disabled{cursor:default}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.font-display{font-family:"Hiragino Maru Gothic ProN","Zen Maru Gothic","Hiragino Sans",sans-serif}
+main{max-width:1152px;margin:0 auto;padding:24px 12px 64px}
+@media(min-width:640px){main{padding:24px 24px 64px}}
+header{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:16px 24px;padding-bottom:24px}
+.dots{display:flex;gap:6px}.dots span{width:10px;height:10px;border-radius:50%}
+h1{margin-top:10px;font-size:22px;line-height:1.35}
+@media(min-width:640px){h1{font-size:30px}h1 br{display:none}}
+.lead{margin-top:8px;max-width:576px;font-size:15px;line-height:1.7;color:var(--dim)}
+.badges{margin-top:12px;display:flex;flex-wrap:wrap;align-items:center;gap:8px;font-size:12px;font-weight:600;color:var(--dim)}
+.badges .pill{background:var(--accent-soft);color:var(--text);border-radius:999px;padding:4px 10px}
+.layout{display:grid;align-items:start;gap:20px}
+@media(min-width:1024px){.layout{grid-template-columns:380px minmax(0,1fr);gap:24px}
+  .side{position:sticky;top:16px}}
+.side{display:grid;gap:20px;min-width:0}
+.card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);
+  box-shadow:var(--shadow);padding:16px}
+@media(min-width:640px){.card{padding:20px}}
+.card h2{display:flex;align-items:center;gap:8px;font-size:17px}
+.iconbox{display:flex;width:32px;height:32px;flex-shrink:0;align-items:center;justify-content:center;
+  border-radius:8px;background:var(--accent-soft);font-size:16px}
+.iconbox.amber{background:var(--amber-bg)}
+.cal-head{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px}
+.month-nav{display:flex;align-items:center;gap:2px}
+.month-nav button{display:flex;width:44px;height:44px;align-items:center;justify-content:center;
+  border:1px solid var(--border);border-radius:50%;font-size:18px}
+.month-nav button:hover:not(:disabled){background:var(--surface-alt)}
+.month-nav button:disabled{opacity:.3}
+.month-label{white-space:nowrap;padding:0 2px;font-size:14px;font-weight:700}
+.weekdays{margin-top:16px;display:grid;grid-template-columns:repeat(7,1fr);padding-bottom:4px;
+  text-align:center;font-size:12px;font-weight:700;color:var(--dim)}
+.weekdays .sun{color:var(--red)}.weekdays .sat{color:var(--sky)}
+.cal-grid{margin-top:4px;display:grid;grid-template-columns:repeat(7,1fr);gap:2px}
+@media(min-width:420px){.cal-grid{gap:4px}}
+.cal-day{position:relative;display:flex;height:44px;flex-direction:column;align-items:center;
+  justify-content:center;border-radius:12px;font-size:16px;font-weight:700}
+@media(min-width:420px){.cal-day{height:48px}}
+.cal-day:hover:not(:disabled){background:var(--surface-alt)}
+.cal-day.has{background:var(--accent-soft)}
+.cal-day.sel{background:var(--accent);color:var(--on-accent)}
+.cal-day.today:not(.sel){box-shadow:inset 0 0 0 2px var(--red)}
+.cal-day.past{opacity:.4}
+.cal-day.sun:not(.sel){color:var(--red)}.cal-day.sat:not(.sel){color:var(--sky)}
+.cal-day .cnt{position:absolute;right:4px;top:2px;font-size:10px;font-weight:700;color:var(--red)}
+.cal-day.sel .cnt{color:var(--on-accent)}
+.cal-day .dot{margin-top:2px;width:8px;height:8px;border-radius:50%;background:transparent}
+.cal-day.has .dot{background:var(--red)}.cal-day.sel .dot{background:var(--on-accent)}
+.cal-foot{margin-top:16px;display:flex;flex-wrap:wrap;align-items:center;gap:8px;
+  border-top:1px solid var(--border);padding-top:16px}
+.chip-btn{min-height:44px;border:1px solid var(--border);border-radius:999px;padding:6px 14px;
+  font-size:14px;font-weight:700}
+.chip-btn:hover{background:var(--surface-alt)}
+.chip-btn.gray{background:var(--gray-bg);border-color:transparent;font-weight:600}
+.legend{margin-left:auto;display:inline-flex;align-items:center;gap:6px;font-size:13px;font-weight:600;color:var(--dim)}
+.legend i{width:8px;height:8px;border-radius:50%;background:var(--red)}
+.selected-line{margin-top:12px;display:flex;flex-wrap:wrap;align-items:center;gap:6px;font-size:14px}
+.selected-line .d{background:var(--accent);color:var(--on-accent);border-radius:999px;
+  padding:2px 10px;font-size:12px;font-weight:700}
+.selected-line .more{background:var(--gray-bg);border-radius:999px;padding:2px 10px;font-size:12px;font-weight:700}
+.sub-note{margin-top:4px;font-size:13px;line-height:1.6;color:var(--dim)}
+.win-list{margin-top:12px;display:grid;gap:10px}
+.win{border:1px solid var(--border);background:var(--surface-alt);border-radius:12px;padding:12px 14px}
+.win .wtitle{font-size:15px;font-weight:700;line-height:1.45;overflow-wrap:anywhere}
+.win .wtitle .venue{margin-left:6px;font-size:13px;font-weight:600;color:var(--dim)}
+.win .wlabel{margin-top:2px;display:flex;flex-wrap:wrap;align-items:center;gap:4px 8px;
+  font-size:15px;font-weight:700;line-height:1.45}
+.win .sdot{width:10px;height:10px;flex-shrink:0;border-radius:50%}
+.state{border-radius:999px;padding:2px 8px;font-size:12px;font-weight:700}
+.tone-red{background:var(--red-bg);color:var(--red)}.tone-amber{background:var(--amber-bg);color:var(--amber)}
+.tone-green{background:var(--green-bg);color:var(--green)}.tone-gray{background:var(--gray-bg);color:var(--dim)}
+.win .period{margin-top:6px;font-size:15px;font-weight:600;line-height:1.6}
+.win .period .k{margin-right:8px;font-size:13px;font-weight:700;color:var(--dim)}
+.win .wnote{margin-top:6px;font-size:13px;line-height:1.6;color:var(--dim);overflow-wrap:anywhere}
+.progress{margin-top:10px;height:6px;overflow:hidden;border-radius:999px;background:var(--border)}
+.progress i{display:block;height:100%;border-radius:999px;background:var(--green)}
+.win-link{margin-top:10px;display:inline-flex;min-height:44px;width:100%;align-items:center;
+  justify-content:center;gap:6px;border-radius:999px;padding:8px 16px;font-size:14px;font-weight:700;
+  text-decoration:none}
+@media(min-width:480px){.win-link{width:auto}}
+.win-link.open{background:var(--accent);color:var(--on-accent)}
+.win-link.open:hover{opacity:.9}
+.win-link.closed{border:1px solid var(--accent);color:var(--accent)}
+.win-link.closed:hover{background:var(--accent-soft)}
+.filters{padding:12px}
+@media(min-width:640px){.filters{padding:16px}}
+.seg{display:grid;grid-template-columns:repeat(4,1fr);border-radius:999px;background:var(--surface-alt);padding:4px}
+.seg button{min-height:44px;white-space:nowrap;border-radius:999px;padding:8px 4px;
+  font-size:13px;font-weight:700;color:var(--dim)}
+@media(min-width:420px){.seg button{font-size:14px}}
+.seg button[aria-pressed="true"]{background:var(--accent);color:var(--on-accent);box-shadow:0 1px 3px rgb(0 0 0/.15)}
+.selects{margin-top:12px;display:grid;gap:12px}
+@media(min-width:480px){.selects{grid-template-columns:1fr 1fr}}
+.selects label{font-size:12px;font-weight:700;color:var(--dim)}
+.selects select{margin-top:4px;min-height:44px;width:100%;min-width:0;border:1px solid var(--border);
+  border-radius:12px;background:var(--bg);color:var(--text);padding:8px 12px;font-size:14px;font-weight:600}
+.toggles{margin-top:12px;display:flex;flex-wrap:wrap;gap:8px}
+.toggle{display:inline-flex;min-height:44px;flex:1;cursor:pointer;align-items:center;justify-content:center;
+  gap:6px;border:1px solid var(--border);border-radius:999px;padding:8px 12px;font-size:14px;font-weight:700}
+@media(min-width:640px){.toggle{flex:none;padding:8px 14px}}
+.toggle:hover{background:var(--surface-alt)}
+.toggle.on{border-color:var(--accent);background:var(--accent-soft)}
+.toggle input{width:16px;height:16px;accent-color:var(--accent)}
+.reset-btn{display:inline-flex;min-height:44px;flex:1;align-items:center;justify-content:center;gap:4px;
+  border-radius:999px;background:var(--gray-bg);padding:8px 14px;font-size:14px;font-weight:700}
+@media(min-width:640px){.reset-btn{flex:none}}
+.results{margin-top:24px;min-width:0}
+.results>h2{display:flex;align-items:center;gap:8px;font-size:18px}
+.count-pill{background:var(--accent-soft);border-radius:999px;padding:2px 10px;font-size:12px;font-weight:700}
+.empty{margin-top:12px;border:1px dashed var(--border);background:var(--surface);
+  border-radius:var(--radius);box-shadow:var(--shadow);padding:32px;text-align:center;
+  font-size:14px;color:var(--dim)}
+.month-group{margin-top:20px}.month-group:first-of-type{margin-top:12px}
+.month-group>h3{display:flex;align-items:center;gap:10px;font-size:16px}
+.month-group>h3 .n{font-size:12px;font-weight:700;color:var(--dim)}
+.month-group>h3 .line{height:1px;flex:1;background:var(--border)}
+.perf-list{margin-top:12px;display:grid;gap:14px}
+.perf{overflow:hidden;background:var(--surface);border:1px solid var(--border);
+  border-radius:var(--radius);box-shadow:var(--shadow)}
+.perf-in{display:flex;flex-direction:column;gap:12px;padding:16px}
+@media(min-width:520px){.perf-in{flex-direction:row;gap:16px}}
+@media(min-width:640px){.perf-in{padding:20px}}
+.date-block{display:flex;flex-shrink:0;flex-wrap:wrap;align-items:baseline;gap:2px 8px;
+  align-self:flex-start;border-radius:16px;padding:8px 12px}
+@media(min-width:520px){.date-block{width:72px;flex-direction:column;align-items:center;
+  padding:10px 4px;text-align:center}}
+.date-block .ym{font-size:11px;font-weight:700;opacity:.8}
+.date-block .day{font-size:24px;font-weight:700;line-height:1}
+.date-block .dow{font-size:12px;font-weight:600}
+.date-block .until{font-size:11px;font-weight:600;line-height:1.3;opacity:.8}
+.cat-concert{background:var(--cat-concert-bg);color:var(--cat-concert)}
+.cat-stage{background:var(--cat-stage-bg);color:var(--cat-stage)}
+.cat-event{background:var(--cat-event-bg);color:var(--cat-event)}
+.perf-body{min-width:0;flex:1}
+.perf-body h3{font-size:18px;line-height:1.45;overflow-wrap:anywhere}
+.meta{margin-top:4px;display:flex;flex-wrap:wrap;align-items:center;gap:4px 8px;font-size:14px;color:var(--dim)}
+.meta .cat{border-radius:999px;padding:2px 8px;font-size:12px;font-weight:700}
+.price{margin-top:6px;font-size:15px;font-weight:600}
+.pills{margin-top:10px;display:flex;flex-wrap:wrap;gap:8px}
+.pills span{border-radius:999px;padding:4px 10px;font-size:13px;font-weight:700}
+.pills .cd{background:var(--accent-soft)}
+.showtimes{margin-top:10px;display:flex;flex-wrap:wrap;gap:6px}
+.showtimes span{background:var(--surface-alt);border-radius:8px;padding:4px 8px;font-size:13px;font-weight:600}
+.note{margin-top:10px;font-size:14px;line-height:1.7;color:var(--dim);overflow-wrap:anywhere}
+.sched{margin-top:14px}
+.sched h4{display:flex;align-items:center;gap:6px;font-size:14px}
+.sched .win-list{margin-top:8px;gap:8px}
+.sched .none{margin-top:6px;font-size:14px;font-weight:600;color:var(--dim)}
+.closed-toggle{margin-top:8px;display:inline-flex;min-height:44px;align-items:center;gap:4px;
+  font-size:14px;font-weight:700;color:var(--dim);text-decoration:underline;text-underline-offset:4px}
+.closed-list{opacity:.75}
+.card-actions{margin-top:14px;display:flex;flex-direction:column;gap:8px}
+@media(min-width:480px){.card-actions{flex-direction:row;flex-wrap:wrap}}
+.src-link{display:inline-flex;min-height:44px;align-items:center;justify-content:center;gap:6px;
+  border:1px solid var(--border);border-radius:999px;padding:8px 16px;font-size:14px;font-weight:700;
+  color:var(--text);text-decoration:none}
+.src-link:hover{background:var(--surface-alt)}
+footer{margin-top:32px;border-top:1px solid var(--border);padding-top:16px;
+  font-size:12px;line-height:1.7;color:var(--dim)}
+@media (prefers-reduced-motion:reduce){*{transition-duration:.01ms!important}}
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <div>
+      <p class="dots" aria-hidden="true">
+        <span style="background:#2e9e5b"></span><span style="background:#e5b80b"></span><span style="background:#d62839"></span><span style="background:#7c3aed"></span>
+      </p>
+      <h1 class="font-display">行ける日から探す<br> ふぉ〜ゆ〜公演・チケット予定</h1>
+      <p class="lead">カレンダーで観に行ける日を選ぶと、その日の公演だけに絞り込めます。</p>
+      <p class="badges">
+        <span class="pill">情報確認日：2026年12月14日（月）</span>
+        <span class="pill">公演・イベント 17件</span>
+        <span>残席は公式ページで確認してください</span>
+      </p>
+    </div>
+  </header>
+
+  <div class="layout">
+    <div class="side">
+      <section class="card" aria-label="行ける日を選ぶ">
+        <div class="cal-head">
+          <h2 class="font-display"><span class="iconbox" aria-hidden="true"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg></span>観に行ける日を選ぶ</h2>
+          <div class="month-nav">
+            <button type="button" id="prevMonth" aria-label="前の月">‹</button>
+            <span class="month-label font-display" id="monthLabel"></span>
+            <button type="button" id="nextMonth" aria-label="次の月">›</button>
+          </div>
+        </div>
+        <div class="weekdays" aria-hidden="true">
+          <span class="sun">日</span><span>月</span><span>火</span><span>水</span><span>木</span><span>金</span><span class="sat">土</span>
+        </div>
+        <div class="cal-grid" id="calGrid"></div>
+        <div class="cal-foot">
+          <button type="button" class="chip-btn" id="thisWeekend">今週末</button>
+          <button type="button" class="chip-btn" id="weekendsOnly">土日だけ</button>
+          <span id="clearWrap"></span>
+          <span class="legend"><i></i>公演がある日（複数選択可）</span>
+        </div>
+        <p class="selected-line" id="selectedLine" hidden></p>
+      </section>
+
+      <section class="card" aria-label="申込スケジュール" id="scheduleCard">
+        <h2 class="font-display"><span class="iconbox amber" aria-hidden="true"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 9a3 3 0 0 1 0 6v2a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-2a3 3 0 0 1 0-6V7a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2Z"/><path d="M13 5v2M13 17v2M13 11v2"/></svg></span>申込スケジュール</h2>
+        <p class="sub-note">受付中を先に、開始が近い順です。</p>
+        <ul class="win-list" id="scheduleList"></ul>
+      </section>
+    </div>
+
+    <div style="min-width:0">
+      <section class="card filters" aria-label="絞り込み">
+        <div class="seg" role="group" aria-label="公演の種類" id="catSeg"></div>
+        <div class="selects">
+          <div>
+            <label for="prefSelect">地域</label>
+            <select id="prefSelect"></select>
+          </div>
+          <div>
+            <label for="ticketSelect">チケット</label>
+            <select id="ticketSelect">
+              <option value="all">すべての状態</option>
+              <option value="open">今、申込・購入できる</option>
+              <option value="upcoming">これから受付が始まる</option>
+            </select>
+          </div>
+        </div>
+        <div class="toggles">
+          <label class="toggle" id="pastToggle">
+            <input type="checkbox" id="showPast">終わった公演も表示
+          </label>
+          <span id="resetWrap"></span>
+        </div>
+      </section>
+
+      <section class="results" aria-label="公演一覧">
+        <h2 class="font-display"><span id="resultsTitle">これからの公演</span><span class="count-pill" id="resultsCount"></span></h2>
+        <div id="resultsBody"></div>
+        <footer>
+          公演日程・チケット受付は変更される場合があります。申込前に各公演の公式サイトで最新情報を確認してください。
+          「Endless SHOCK Memories -CONTINUE-」は仙台・長野・大阪公演にふぉ〜ゆ〜は出演しないため、この一覧には出演する会場だけを載せています。
+        </footer>
+      </section>
+    </div>
+  </div>
+</main>
+
+<script>
+var DATA = {"checkedAt": "2026-12-14", "performances": [{"id": 1, "title": "The Covers ウインターフェス（公開収録）", "category": "event", "venue": "狭山市市民会館", "prefecture": "埼玉県", "dateStart": "2026-12-16", "dateEnd": "2026-12-16", "showtimes": [{"date": "2026-12-16", "time": "18:45"}], "priceText": "観覧無料（事前申込）", "note": "NHK「The Covers」の公開収録にゲスト出演。ふぉ〜ゆ〜のほかGLIM SPANKY、さかいゆう、JUJU、ハンバート ハンバート、ONE N' ONLY（TETTA・EIKU）、スペシャルゲストSIONが出演。放送日時は後日発表予定です。", "sourceUrl": "https://www.event.nhk.or.jp/e-portal/detail.html?id=4784", "sourceLabel": "NHKイベント公式", "windows": [{"label": "観覧応募", "kind": "application", "startsAt": null, "endsAt": "2026-11-24T23:59", "resultAt": null, "url": "", "note": "受付は終了しています。"}]}, {"id": 2, "title": "「おともだちとの約束」イベント", "category": "event", "venue": "Zepp DiverCity（TOKYO）", "prefecture": "東京都", "dateStart": "2026-12-26", "dateEnd": "2026-12-26", "showtimes": [], "priceText": "事前申込制", "note": "CD『BLOOM WORLD』購入者を対象とした事前申込制イベント。開始時刻は公式案内で確認してください。", "sourceUrl": "https://www.teichiku.co.jp/artist/4U/", "sourceLabel": "IMPERIAL RECORDS公式", "windows": [{"label": "事前申込制（CD『BLOOM WORLD』購入者対象）", "kind": "application", "startsAt": null, "endsAt": null, "resultAt": null, "url": "", "note": "申込方法・時刻の詳細は公式案内で確認してください"}]}, {"id": 3, "title": "「ENTA！9」4U. ZEPP in de SHOW", "category": "concert", "venue": "Zepp DiverCity（TOKYO）", "prefecture": "東京都", "dateStart": "2026-12-28", "dateEnd": "2026-12-30", "showtimes": [{"date": "2026-12-28", "time": "13:00"}, {"date": "2026-12-28", "time": "18:00"}, {"date": "2026-12-29", "time": "12:00"}, {"date": "2026-12-29", "time": "17:00"}, {"date": "2026-12-30", "time": "12:00"}, {"date": "2026-12-30", "time": "17:00"}], "priceText": "指定席 10,500円（＋ドリンク代600円）／2階後方立見 9,000円", "note": "年末年始のZeppツアー。東京公演は3日間6公演です。", "sourceUrl": "https://hicbc.com/event/4u_enta9/", "sourceLabel": "ENTA!9公式サイト", "windows": [{"label": "ファミリークラブ会員抽選", "kind": "lottery", "startsAt": "2026-09-17T13:00", "endsAt": "2026-09-24T12:00", "resultAt": null, "url": "", "note": ""}, {"label": "オフィシャル先行（ローソンチケット）", "kind": "lottery", "startsAt": "2026-10-18T12:00", "endsAt": "2026-10-22T23:59", "resultAt": null, "url": "https://l-tike.com/enta9/", "note": ""}, {"label": "一般発売（ローソンチケット）", "kind": "general", "startsAt": "2026-11-01T12:00", "endsAt": null, "resultAt": null, "url": "https://l-tike.com/enta9/", "note": "残席は販売ページで確認してください"}]}, {"id": 4, "title": "COUNTDOWN CONCERT 2026-2027 STARTO to WORLD", "category": "concert", "venue": "東京ドーム", "prefecture": "東京都", "dateStart": "2026-12-31", "dateEnd": "2026-12-31", "showtimes": [{"date": "2026-12-31", "time": "21:45"}], "priceText": "会員チケット 15,000円", "note": "ふぉ〜ゆ〜は本編に出演。21:45からはカウントダウンジュニアライブ、22:15から本編の予定です。Netflix独占配信あり。当落発表日は公式未発表のため、会員サイトの申込確認で確認してください。", "sourceUrl": "https://ticketen.jp/magazine/starto-countdown-2026-2027-guide", "sourceLabel": "チケット案内まとめ", "windows": [{"label": "ファミリークラブ会員抽選", "kind": "lottery", "startsAt": "2026-12-01T11:00", "endsAt": "2026-12-03T12:00", "resultAt": null, "url": "", "note": "当落は12月18日が目安との情報がありますが、公式未確認です。会員サイトの申込確認で確認してください。入金期限は12月21日23:59との情報があります（公式で確認してください）。"}]}, {"id": 5, "title": "「おともだちとの約束」イベント", "category": "event", "venue": "KT Zepp Yokohama", "prefecture": "神奈川県", "dateStart": "2027-01-04", "dateEnd": "2027-01-04", "showtimes": [], "priceText": "事前申込制", "note": "CD『BLOOM WORLD』購入者を対象とした事前申込制イベント。開始時刻は公式案内で確認してください。", "sourceUrl": "https://www.teichiku.co.jp/artist/4U/", "sourceLabel": "IMPERIAL RECORDS公式", "windows": [{"label": "事前申込制（CD『BLOOM WORLD』購入者対象）", "kind": "application", "startsAt": null, "endsAt": null, "resultAt": null, "url": "", "note": "申込方法・時刻の詳細は公式案内で確認してください"}]}, {"id": 6, "title": "「ENTA！9」4U. ZEPP in de SHOW", "category": "concert", "venue": "KT Zepp Yokohama", "prefecture": "神奈川県", "dateStart": "2027-01-05", "dateEnd": "2027-01-06", "showtimes": [{"date": "2027-01-05", "time": "13:00"}, {"date": "2027-01-05", "time": "18:00"}, {"date": "2027-01-06", "time": "13:00"}, {"date": "2027-01-06", "time": "18:00"}], "priceText": "指定席 10,500円（＋ドリンク代600円）", "note": "横浜公演は2日間4公演です。", "sourceUrl": "https://hicbc.com/event/4u_enta9/", "sourceLabel": "ENTA!9公式サイト", "windows": [{"label": "ファミリークラブ会員抽選", "kind": "lottery", "startsAt": "2026-09-17T13:00", "endsAt": "2026-09-24T12:00", "resultAt": null, "url": "", "note": ""}, {"label": "オフィシャル先行（ローソンチケット）", "kind": "lottery", "startsAt": "2026-10-18T12:00", "endsAt": "2026-10-22T23:59", "resultAt": null, "url": "https://l-tike.com/enta9/", "note": ""}, {"label": "一般発売（ローソンチケット）", "kind": "general", "startsAt": "2026-11-01T12:00", "endsAt": null, "resultAt": null, "url": "https://l-tike.com/enta9/", "note": "残席は販売ページで確認してください"}]}, {"id": 7, "title": "「おともだちとの約束」イベント", "category": "event", "venue": "Zepp Namba（OSAKA）", "prefecture": "大阪府", "dateStart": "2027-01-07", "dateEnd": "2027-01-07", "showtimes": [], "priceText": "事前申込制", "note": "CD『BLOOM WORLD』購入者を対象とした事前申込制イベント。開始時刻は公式案内で確認してください。", "sourceUrl": "https://www.teichiku.co.jp/artist/4U/", "sourceLabel": "IMPERIAL RECORDS公式", "windows": [{"label": "事前申込制（CD『BLOOM WORLD』購入者対象）", "kind": "application", "startsAt": null, "endsAt": null, "resultAt": null, "url": "", "note": "申込方法・時刻の詳細は公式案内で確認してください"}]}, {"id": 8, "title": "「ENTA！9」4U. ZEPP in de SHOW", "category": "concert", "venue": "Zepp Namba（OSAKA）", "prefecture": "大阪府", "dateStart": "2027-01-08", "dateEnd": "2027-01-09", "showtimes": [{"date": "2027-01-08", "time": "13:00"}, {"date": "2027-01-08", "time": "18:00"}, {"date": "2027-01-09", "time": "12:00"}, {"date": "2027-01-09", "time": "17:00"}], "priceText": "指定席 10,500円（＋ドリンク代600円）", "note": "大阪公演は2日間4公演です。", "sourceUrl": "https://hicbc.com/event/4u_enta9/", "sourceLabel": "ENTA!9公式サイト", "windows": [{"label": "ファミリークラブ会員抽選", "kind": "lottery", "startsAt": "2026-09-17T13:00", "endsAt": "2026-09-24T12:00", "resultAt": null, "url": "", "note": ""}, {"label": "オフィシャル先行（ローソンチケット）", "kind": "lottery", "startsAt": "2026-10-18T12:00", "endsAt": "2026-10-22T23:59", "resultAt": null, "url": "https://l-tike.com/enta9/", "note": ""}, {"label": "一般発売（ローソンチケット）", "kind": "general", "startsAt": "2026-11-01T12:00", "endsAt": null, "resultAt": null, "url": "https://l-tike.com/enta9/", "note": "残席は販売ページで確認してください"}]}, {"id": 9, "title": "「おともだちとの約束」イベント", "category": "event", "venue": "Zepp Nagoya", "prefecture": "愛知県", "dateStart": "2027-01-10", "dateEnd": "2027-01-10", "showtimes": [], "priceText": "事前申込制", "note": "CD『BLOOM WORLD』購入者を対象とした事前申込制イベント。開始時刻は公式案内で確認してください。", "sourceUrl": "https://www.teichiku.co.jp/artist/4U/", "sourceLabel": "IMPERIAL RECORDS公式", "windows": [{"label": "事前申込制（CD『BLOOM WORLD』購入者対象）", "kind": "application", "startsAt": null, "endsAt": null, "resultAt": null, "url": "", "note": "申込方法・時刻の詳細は公式案内で確認してください"}]}, {"id": 10, "title": "「ENTA！9」4U. ZEPP in de SHOW", "category": "concert", "venue": "Zepp Nagoya", "prefecture": "愛知県", "dateStart": "2027-01-11", "dateEnd": "2027-01-12", "showtimes": [{"date": "2027-01-11", "time": "13:00"}, {"date": "2027-01-11", "time": "18:00"}, {"date": "2027-01-12", "time": "12:00"}, {"date": "2027-01-12", "time": "17:00"}], "priceText": "指定席 10,500円（＋ドリンク代600円）／2階後方立見 9,000円", "note": "名古屋公演は2日間4公演。1月11日は祝日です。", "sourceUrl": "https://hicbc.com/event/4u_enta9/", "sourceLabel": "ENTA!9公式サイト", "windows": [{"label": "ファミリークラブ会員抽選", "kind": "lottery", "startsAt": "2026-09-17T13:00", "endsAt": "2026-09-24T12:00", "resultAt": null, "url": "", "note": ""}, {"label": "オフィシャル先行（ローソンチケット）", "kind": "lottery", "startsAt": "2026-10-18T12:00", "endsAt": "2026-10-22T23:59", "resultAt": null, "url": "https://l-tike.com/enta9/", "note": ""}, {"label": "一般発売（ローソンチケット）", "kind": "general", "startsAt": "2026-11-01T12:00", "endsAt": null, "resultAt": null, "url": "https://l-tike.com/enta9/", "note": "残席は販売ページで確認してください"}]}, {"id": 11, "title": "Endless SHOCK Memories -CONTINUE-", "category": "stage", "venue": "Niterra日本特殊陶業市民会館 フォレストホール", "prefecture": "愛知県", "dateStart": "2027-01-14", "dateEnd": "2027-01-17", "showtimes": [{"date": "2027-01-14", "time": "18:00"}, {"date": "2027-01-15", "time": "15:00"}, {"date": "2027-01-16", "time": "13:00"}, {"date": "2027-01-16", "time": "18:00"}, {"date": "2027-01-17", "time": "13:00"}], "priceText": "全席指定 14,700円", "note": "堂本光一構成・演出・主演。ふぉ〜ゆ〜4人が出演する会場です。ふぉ〜ゆ〜が出演するのは東京・北海道・愛知・広島・福岡・沖縄・東京ファイナルのみで、大阪・宮城・長野公演には出演しません。", "sourceUrl": "https://starto.jp/s/p/live/10593", "sourceLabel": "STARTO ENTERTAINMENT公式", "windows": [{"label": "ファミリークラブ会員抽選", "kind": "lottery", "startsAt": "2026-09-24T15:00", "endsAt": "2026-09-28T12:00", "resultAt": null, "url": "", "note": ""}, {"label": "一般発売", "kind": "general", "startsAt": "2026-11-11T10:00", "endsAt": null, "resultAt": null, "url": "", "note": "販売窓口・残席は会場ごとに異なります。公式で確認してください。"}]}, {"id": 12, "title": "Endless SHOCK Memories -CONTINUE-", "category": "stage", "venue": "上野学園ホール", "prefecture": "広島県", "dateStart": "2027-01-21", "dateEnd": "2027-01-23", "showtimes": [{"date": "2027-01-21", "time": "18:00"}, {"date": "2027-01-22", "time": "13:00"}, {"date": "2027-01-22", "time": "18:00"}, {"date": "2027-01-23", "time": "13:00"}], "priceText": "全席指定 14,700円", "note": "ふぉ〜ゆ〜4人が出演する会場です。開演時刻はSTARTO公式で確認済みです。ふぉ〜ゆ〜が出演するのは東京・北海道・愛知・広島・福岡・沖縄・東京ファイナルのみで、大阪・宮城・長野公演には出演しません。", "sourceUrl": "https://starto.jp/s/p/live/10593", "sourceLabel": "STARTO ENTERTAINMENT公式", "windows": [{"label": "ファミリークラブ会員抽選", "kind": "lottery", "startsAt": "2026-09-24T15:00", "endsAt": "2026-09-28T12:00", "resultAt": null, "url": "", "note": ""}, {"label": "一般発売", "kind": "general", "startsAt": "2026-11-11T10:00", "endsAt": null, "resultAt": null, "url": "", "note": "販売窓口・残席は会場ごとに異なります。公式で確認してください。"}]}, {"id": 13, "title": "Endless SHOCK Memories -CONTINUE-", "category": "stage", "venue": "博多座", "prefecture": "福岡県", "dateStart": "2027-01-27", "dateEnd": "2027-01-31", "showtimes": [{"date": "2027-01-27", "time": "18:00"}, {"date": "2027-01-28", "time": "13:00"}, {"date": "2027-01-28", "time": "18:00"}, {"date": "2027-01-29", "time": "15:00"}, {"date": "2027-01-30", "time": "13:00"}, {"date": "2027-01-30", "time": "18:00"}, {"date": "2027-01-31", "time": "13:00"}], "priceText": "全席指定 14,700円", "note": "ふぉ〜ゆ〜4人が出演する会場です。開演時刻はSTARTO公式で確認済みです。ふぉ〜ゆ〜が出演するのは東京・北海道・愛知・広島・福岡・沖縄・東京ファイナルのみで、大阪・宮城・長野公演には出演しません。", "sourceUrl": "https://starto.jp/s/p/live/10593", "sourceLabel": "STARTO ENTERTAINMENT公式", "windows": [{"label": "ファミリークラブ会員抽選", "kind": "lottery", "startsAt": "2026-09-24T15:00", "endsAt": "2026-09-28T12:00", "resultAt": null, "url": "", "note": ""}, {"label": "一般発売（博多座）", "kind": "general", "startsAt": "2026-11-14T10:00", "endsAt": null, "resultAt": null, "url": "", "note": "博多座の一般発売は11月14日10:00〜。補助席の抽選販売は別途ありました。残席は販売ページで確認してください。"}]}, {"id": 14, "title": "Endless SHOCK Memories -CONTINUE-", "category": "stage", "venue": "那覇文化芸術劇場なはーと", "prefecture": "沖縄県", "dateStart": "2027-02-06", "dateEnd": "2027-02-07", "showtimes": [{"date": "2027-02-06", "time": "18:00"}, {"date": "2027-02-07", "time": "13:00"}, {"date": "2027-02-07", "time": "18:00"}], "priceText": "全席指定 14,700円", "note": "ふぉ〜ゆ〜4人が出演する会場です。開演時刻はSTARTO公式で確認済みです。ふぉ〜ゆ〜が出演するのは東京・北海道・愛知・広島・福岡・沖縄・東京ファイナルのみで、大阪・宮城・長野公演には出演しません。", "sourceUrl": "https://starto.jp/s/p/live/10593", "sourceLabel": "STARTO ENTERTAINMENT公式", "windows": [{"label": "ファミリークラブ会員抽選", "kind": "lottery", "startsAt": "2026-09-24T15:00", "endsAt": "2026-09-28T12:00", "resultAt": null, "url": "", "note": ""}, {"label": "一般発売（ローソンチケット）", "kind": "general", "startsAt": "2026-11-11T10:00", "endsAt": "2027-02-05T23:59", "resultAt": null, "url": "https://l-tike.com/order/?gBaseVenueCd=81214&gCarrierCd=01&gEntryMthd=01&gLcode=83512&gPfKey=20261105000002330736,20261105000002330742,20261105000002330743&gPfName=Ｅｎｄｌｅｓｓ　ＳＨＯＣＫ　Ｍｅｍｏｒｉｅｓ　－ＣＯＮＴＩＮＵＥ－&gScheduleNo=1", "note": "オンライン申込は2027年2月5日22:00まで。残席は販売ページで確認してください。"}]}, {"id": 15, "title": "Endless SHOCK Memories -CONTINUE-", "category": "stage", "venue": "東京国際フォーラム ホールA", "prefecture": "東京都", "dateStart": "2027-02-18", "dateEnd": "2027-02-21", "showtimes": [{"date": "2027-02-18", "time": "18:00"}, {"date": "2027-02-19", "time": "18:00"}, {"date": "2027-02-20", "time": "13:00"}, {"date": "2027-02-20", "time": "18:00"}, {"date": "2027-02-21", "time": "13:00"}], "priceText": "全席指定 14,700円", "note": "ツアーファイナルの東京公演。ふぉ〜ゆ〜4人が出演します。開演時刻はSTARTO公式・東宝公式で確認済みです。ふぉ〜ゆ〜が出演するのは東京・北海道・愛知・広島・福岡・沖縄・東京ファイナルのみで、大阪・宮城・長野公演には出演しません。", "sourceUrl": "https://www.tohostage.com/shock/ticket_tokyo.html", "sourceLabel": "東宝公式チケット案内", "windows": [{"label": "ファミリークラブ会員抽選", "kind": "lottery", "startsAt": "2026-09-24T15:00", "endsAt": "2026-09-28T12:00", "resultAt": null, "url": "", "note": ""}, {"label": "一般前売（東宝ナビザーブ／チケットぴあ／イープラス／ローソンチケット）", "kind": "general", "startsAt": "2026-11-11T11:00", "endsAt": null, "resultAt": null, "url": "https://www.tohostage.com/shock/ticket_tokyo.html", "note": "電話予約は11月12日〜。残席は販売ページで確認してください。"}]}, {"id": 16, "title": "ふぉ〜ゆ〜シン喜劇2027", "category": "stage", "venue": "IMM THEATER", "prefecture": "東京都", "dateStart": "2027-03-26", "dateEnd": "2027-04-04", "showtimes": [{"date": "2027-03-26", "time": "18:00"}, {"date": "2027-03-27", "time": "12:00"}, {"date": "2027-03-27", "time": "16:30"}, {"date": "2027-03-28", "time": "12:00"}, {"date": "2027-03-28", "time": "16:30"}, {"date": "2027-03-30", "time": "13:30"}, {"date": "2027-03-30", "time": "18:00"}, {"date": "2027-03-31", "time": "13:30"}, {"date": "2027-04-01", "time": "13:30"}, {"date": "2027-04-01", "time": "18:00"}, {"date": "2027-04-02", "time": "18:00"}, {"date": "2027-04-03", "time": "12:00"}, {"date": "2027-04-03", "time": "16:30"}, {"date": "2027-04-04", "time": "12:00"}, {"date": "2027-04-04", "time": "16:30"}], "priceText": "全席指定 11,000円", "note": "吉本新喜劇とのコラボコメディ。東京は全15公演、3月29日は休演日です。開演時刻は公式サイトで確認済みです。", "sourceUrl": "https://4u-shinkigeki.com", "sourceLabel": "ふぉ〜ゆ〜シン喜劇2027公式サイト", "windows": [{"label": "ファミリークラブ会員先行（抽選）", "kind": "lottery", "startsAt": "2026-11-24T12:00", "endsAt": "2026-12-01T12:00", "resultAt": null, "url": "", "note": "受付は終了しています。当落発表日は公式未確認です。"}, {"label": "IMM THEATER FC／吉本新喜劇FC／FANYプレミアム先行（抽選）", "kind": "lottery", "startsAt": "2026-12-24T11:00", "endsAt": "2027-01-05T11:00", "resultAt": "2027-01-09T18:00", "url": "", "note": "いずれも有料会員限定の先行です"}, {"label": "FANYチケット／チケットぴあ先行（抽選）", "kind": "lottery", "startsAt": "2027-01-10T11:00", "endsAt": "2027-01-18T11:00", "resultAt": "2027-01-21T18:00", "url": "https://r.ticket.fany.lol/4u-shinkigeki", "note": ""}, {"label": "一般発売（FANYチケット／チケットぴあ）", "kind": "general", "startsAt": "2027-01-30T10:00", "endsAt": null, "resultAt": null, "url": "https://w.pia.jp/t/4u-shinkigeki/", "note": "公式サイトで1月30日（土）10:00〜と確認済みです（一部の発表本文にある1月23日表記は誤記と見られます）"}]}, {"id": 17, "title": "ふぉ〜ゆ〜シン喜劇2027", "category": "stage", "venue": "COOL JAPAN PARK OSAKA TTホール", "prefecture": "大阪府", "dateStart": "2027-04-08", "dateEnd": "2027-04-11", "showtimes": [{"date": "2027-04-08", "time": "18:00"}, {"date": "2027-04-09", "time": "13:30"}, {"date": "2027-04-09", "time": "18:00"}, {"date": "2027-04-10", "time": "12:00"}, {"date": "2027-04-10", "time": "16:30"}, {"date": "2027-04-11", "time": "12:00"}], "priceText": "全席指定 11,000円", "note": "大阪は全6公演。4月11日12:00が大千秋楽です。開演時刻は公式サイトで確認済みです。", "sourceUrl": "https://4u-shinkigeki.com", "sourceLabel": "ふぉ〜ゆ〜シン喜劇2027公式サイト", "windows": [{"label": "ファミリークラブ会員先行（抽選）", "kind": "lottery", "startsAt": "2026-11-24T12:00", "endsAt": "2026-12-01T12:00", "resultAt": null, "url": "", "note": "受付は終了しています。当落発表日は公式未確認です。"}, {"label": "IMM THEATER FC／吉本新喜劇FC／FANYプレミアム先行（抽選）", "kind": "lottery", "startsAt": "2026-12-24T11:00", "endsAt": "2027-01-05T11:00", "resultAt": "2027-01-09T18:00", "url": "", "note": "いずれも有料会員限定の先行です"}, {"label": "FANYチケット／チケットぴあ先行（抽選）", "kind": "lottery", "startsAt": "2027-01-10T11:00", "endsAt": "2027-01-18T11:00", "resultAt": "2027-01-21T18:00", "url": "https://r.ticket.fany.lol/4u-shinkigeki", "note": ""}, {"label": "一般発売（FANYチケット／チケットぴあ）", "kind": "general", "startsAt": "2027-01-30T10:00", "endsAt": null, "resultAt": null, "url": "https://w.pia.jp/t/4u-shinkigeki/", "note": "公式サイトで1月30日（土）10:00〜と確認済みです（一部の発表本文にある1月23日表記は誤記と見られます）"}]}]};
+var PERFS = DATA.performances;
+var WEEKDAYS = ["日","月","火","水","木","金","土"];
+var CAT_LABEL = {concert:"コンサート・ライブ", stage:"舞台", event:"イベント"};
+
+var state = {
+  selectedDates: [], category: "all", prefecture: "all",
+  ticketFilter: "all", showPast: false, month: null, showClosed: {}
+};
+
+function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){
+  return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];});}
+function parseDate(v){var p=v.split("-").map(Number);return new Date(p[0],p[1]-1,p[2]);}
+function toKey(d){var m=String(d.getMonth()+1).padStart(2,"0"),dd=String(d.getDate()).padStart(2,"0");
+  return d.getFullYear()+"-"+m+"-"+dd;}
+function todayKey(){return toKey(new Date());}
+function fmtDate(v){var d=parseDate(v);return (d.getMonth()+1)+"/"+d.getDate()+"（"+WEEKDAYS[d.getDay()]+"）";}
+function fmtDateFull(v){var d=parseDate(v);
+  return d.getFullYear()+"年"+(d.getMonth()+1)+"月"+d.getDate()+"日（"+WEEKDAYS[d.getDay()]+"）";}
+function fmtDT(v){if(!v)return "未定";var p=v.split("T");
+  return p[1]?fmtDate(p[0])+" "+p[1].slice(0,5):fmtDate(p[0]);}
+function dtValue(v){if(!v)return null;var p=v.split("T"),d=parseDate(p[0]);
+  var t=(p[1]||"00:00").split(":").map(Number);d.setHours(t[0]||0,t[1]||0,0,0);return d.getTime();}
+function daysUntil(v){var t=dtValue(v);if(t===null)return null;
+  var now=new Date();now.setHours(0,0,0,0);
+  var target=new Date(t);target.setHours(0,0,0,0);
+  return Math.round((target-now)/86400000);}
+function rangeDates(s,e){var out=[],cur=parseDate(s),last=parseDate(e);
+  while(cur<=last&&out.length<120){out.push(toKey(cur));cur.setDate(cur.getDate()+1);}return out;}
+function perfDates(p){
+  if(p.showtimes.length>0){var seen={},out=[];
+    p.showtimes.forEach(function(s){if(!seen[s.date]){seen[s.date]=1;out.push(s.date);}});return out;}
+  return rangeDates(p.dateStart,p.dateEnd);}
+
+function winState(w){var now=Date.now(),s=dtValue(w.startsAt),e=dtValue(w.endsAt);
+  if(s===null&&e===null)return "unknown";
+  if(s!==null&&now<s)return "before";
+  if(e!==null&&now>e)return "closed";
+  return "open";}
+function winStateLabel(w){var st=winState(w);
+  if(st==="before"){var d=daysUntil(w.startsAt);
+    return d!==null&&d>0?"受付前・あと"+d+"日":"受付前";}
+  if(st==="open"){var base=w.kind==="general"?"発売中":"受付中",d2=daysUntil(w.endsAt);
+    if(d2!==null&&d2<=7)return d2<=0?base+"・本日締切":base+"・締切まであと"+d2+"日";
+    return base;}
+  if(st==="closed")return "受付終了";
+  return "日程は公式で確認";}
+function sortedWindows(ws){return ws.slice().sort(function(a,b){
+  var av=dtValue(a.startsAt),bv=dtValue(b.startsAt);
+  if(av===null)av=dtValue(a.endsAt);if(bv===null)bv=dtValue(b.endsAt);
+  if(av===null)av=Number.MAX_SAFE_INTEGER;if(bv===null)bv=Number.MAX_SAFE_INTEGER;
+  return av-bv;});}
+function winProgress(w){var s=dtValue(w.startsAt),e=dtValue(w.endsAt);
+  if(s===null||e===null||e<=s)return null;
+  return Math.min(100,Math.max(0,(Date.now()-s)/(e-s)*100));}
+function perfBadge(p){
+  var open=null,future=null,unknown=false,i,w,st;
+  for(i=0;i<p.windows.length;i++){w=p.windows[i];st=winState(w);
+    if(st==="open"&&!open)open=w;
+    if(st==="before"&&(!future||dtValue(w.startsAt)<dtValue(future.startsAt)))future=w;
+    if(st==="unknown")unknown=true;}
+  if(open){var label=winStateLabel(open);
+    return {label:label,tone:label.indexOf("締切")>=0?"red":"green"};}
+  if(future){var d=daysUntil(future.startsAt);
+    return {label:"次の受付 "+fmtDT(future.startsAt)+"〜"+(d!==null&&d>0?"（あと"+d+"日）":""),tone:"amber"};}
+  if(unknown)return {label:"事前申込制・詳細は公式で確認",tone:"amber"};
+  return {label:"受付終了",tone:"gray"};}
+function perfCountdown(p){var today=todayKey();
+  if(p.dateEnd<today)return "終了";
+  if(p.dateStart<=today&&today<=p.dateEnd)return p.dateStart===p.dateEnd?"本日開催":"開催中";
+  var d=daysUntil(p.dateStart);
+  if(d===null)return "";if(d===1)return "明日";return "あと"+d+"日";}
+
+function winRow(w,sourceUrl,title,subtitle,sourceLabel){
+  var st=winState(w),prog=winProgress(w);
+  var linkUrl=w.url||sourceUrl;
+  var linkLabel=w.url?"申込・購入ページを開く":((sourceLabel||"公式・詳細ページ")+"を開く");
+  var dot=st==="open"?"var(--green)":(st==="before"||st==="unknown")?"var(--amber)":"var(--dim)";
+  var tone=st==="open"?(winStateLabel(w).indexOf("締切")>=0?"red":"green")
+    :(st==="before"||st==="unknown")?"amber":"gray";
+  var period=w.startsAt?fmtDT(w.startsAt)+" 〜 "+(w.endsAt?fmtDT(w.endsAt):"終了日未定")
+    :w.endsAt?"〜 "+fmtDT(w.endsAt):"日程は公式案内で確認";
+  var h='<li class="win">';
+  if(title)h+='<p class="wtitle">'+esc(title)
+    +(subtitle?'<span class="venue">'+esc(subtitle)+'</span>':"")+"</p>";
+  h+='<p class="wlabel"><span class="sdot" aria-hidden="true" style="background:'+dot+'"></span>'
+    +"<span>"+esc(w.label)+'</span><span class="state tone-'+tone+'">'+esc(winStateLabel(w))+"</span></p>";
+  h+='<p class="period"><span class="k">'+(w.kind==="general"?"発売期間":"申込期間")+"</span>"+esc(period)+"</p>";
+  if(w.resultAt)h+='<p class="period"><span class="k">当落発表</span>'+esc(fmtDT(w.resultAt))+"</p>";
+  if(prog!==null&&st==="open")
+    h+='<div class="progress" aria-hidden="true"><i style="width:'+prog+'%"></i></div>';
+  if(w.note)h+='<p class="wnote">'+esc(w.note)+"</p>";
+  if(linkUrl)h+='<a class="win-link '+(st==="open"?"open":"closed")+'" href="'+esc(linkUrl)
+    +'" target="_blank" rel="noreferrer" aria-label="'
+    +esc((title?title+" ":"")+w.label+"の"+linkLabel)+'">'+linkLabel+" ↗</a>";
+  return h+"</li>";
+}
+
+var dateCount={};
+PERFS.forEach(function(p){perfDates(p).forEach(function(d){dateCount[d]=(dateCount[d]||0)+1;});});
+var monthBounds=(function(){
+  var starts=PERFS.map(function(p){return p.dateStart;}).sort();
+  var ends=PERFS.map(function(p){return p.dateEnd;}).sort();
+  var f=parseDate(starts[0]),l=parseDate(ends[ends.length-1]);
+  return {min:{y:f.getFullYear(),m:f.getMonth()},max:{y:l.getFullYear(),m:l.getMonth()}};})();
+function currentMonth(){
+  if(state.month)return state.month;
+  var now=new Date(),cur={y:now.getFullYear(),m:now.getMonth()};
+  if(cur.y*12+cur.m<monthBounds.min.y*12+monthBounds.min.m)return monthBounds.min;
+  if(cur.y*12+cur.m>monthBounds.max.y*12+monthBounds.max.m)return monthBounds.max;
+  return cur;}
+
+function renderCalendar(){
+  var cm=currentMonth(),today=todayKey();
+  document.getElementById("monthLabel").textContent=cm.y+"年"+(cm.m+1)+"月";
+  document.getElementById("prevMonth").disabled=!(cm.y*12+cm.m>monthBounds.min.y*12+monthBounds.min.m);
+  document.getElementById("nextMonth").disabled=!(cm.y*12+cm.m<monthBounds.max.y*12+monthBounds.max.m);
+  var first=new Date(cm.y,cm.m,1),offset=first.getDay();
+  var days=new Date(cm.y,cm.m+1,0).getDate(),h="",i,day,key,cnt,dow;
+  for(i=0;i<offset;i++)h+="<span></span>";
+  for(day=1;day<=days;day++){
+    key=toKey(new Date(cm.y,cm.m,day));cnt=dateCount[key]||0;
+    dow=parseDate(key).getDay();
+    var cls="cal-day"+(cnt>0?" has":"")+(state.selectedDates.indexOf(key)>=0?" sel":"")
+      +(key===today?" today":"")+(key<today?" past":"")
+      +(dow===0?" sun":dow===6?" sat":"");
+    h+='<button type="button" class="'+cls+'" data-date="'+key+'"'
+      +' aria-pressed="'+(state.selectedDates.indexOf(key)>=0)+'"'
+      +' aria-label="'+esc(fmtDateFull(key)+(cnt>0?"（公演"+cnt+"件）":"")+(key===today?"（今日）":""))+'"'
+      +(key<today?" disabled":"")+">"
+      +(cnt>1?'<span class="cnt" aria-hidden="true">'+cnt+"</span>":"")
+      +day+'<span class="dot" aria-hidden="true"></span></button>';
+  }
+  document.getElementById("calGrid").innerHTML=h;
+  var cw=document.getElementById("clearWrap");
+  cw.innerHTML=state.selectedDates.length>0
+    ?'<button type="button" class="chip-btn gray" id="clearDates">✕ 選択をクリア（'
+      +state.selectedDates.length+"日）</button>":"";
+  var sl=document.getElementById("selectedLine");
+  if(state.selectedDates.length>0){
+    sl.hidden=false;
+    var shown=state.selectedDates.slice(0,8).map(function(d){
+      return '<span class="d">'+esc(fmtDate(d))+"</span>";}).join("");
+    if(state.selectedDates.length>8)
+      shown+='<span class="more">ほか'+(state.selectedDates.length-8)+"日</span>";
+    sl.innerHTML="<strong>選択中</strong>"+shown;
+  }else{sl.hidden=true;sl.innerHTML="";}
+}
+
+function renderSchedule(){
+  var today=todayKey(),map={},order=[];
+  PERFS.forEach(function(p){
+    if(p.dateEnd<today)return;
+    p.windows.forEach(function(w){
+      var st=winState(w);
+      var resultFuture=(dtValue(w.resultAt)||0)>=Date.now();
+      if(st==="closed"&&!resultFuture)return;
+      var key=p.title+"|"+w.label+"|"+w.startsAt+"|"+w.endsAt+"|"+w.resultAt;
+      if(map[key]){
+        if(map[key].venues.indexOf(p.venue)<0)map[key].venues.push(p.venue);
+        return;}
+      var rank=st==="open"?0:st==="before"?1:st==="unknown"?2:3;
+      var within=st==="open"?(dtValue(w.endsAt)===null?Number.MAX_SAFE_INTEGER:dtValue(w.endsAt))
+        :st==="before"?(dtValue(w.startsAt)===null?Number.MAX_SAFE_INTEGER:dtValue(w.startsAt))
+        :(dtValue(w.resultAt)===null?Number.MAX_SAFE_INTEGER:dtValue(w.resultAt));
+      var item={title:p.title,venues:[p.venue],win:w,sourceUrl:p.sourceUrl,sourceLabel:p.sourceLabel,
+        sortAt:rank*1e15+Math.min(within,9e14)};
+      map[key]=item;order.push(item);
+    });
+  });
+  order.sort(function(a,b){return a.sortAt-b.sortAt;});
+  var top=order.slice(0,6);
+  document.getElementById("scheduleCard").style.display=top.length?"":"none";
+  document.getElementById("scheduleList").innerHTML=top.map(function(it){
+    return winRow(it.win,it.sourceUrl,it.title,
+      it.venues.length>1?it.venues.length+"会場共通":it.venues[0],it.sourceLabel);
+  }).join("");
+}
+
+function filteredPerfs(){
+  var today=todayKey();
+  return PERFS.filter(function(p){
+    if(!state.showPast&&p.dateEnd<today)return false;
+    if(state.category!=="all"&&p.category!==state.category)return false;
+    if(state.prefecture!=="all"&&p.prefecture!==state.prefecture)return false;
+    if(state.selectedDates.length>0){
+      var dates=perfDates(p),hit=false;
+      dates.forEach(function(d){if(state.selectedDates.indexOf(d)>=0)hit=true;});
+      if(!hit)return false;}
+    if(state.ticketFilter==="open"&&!p.windows.some(function(w){return winState(w)==="open";}))return false;
+    if(state.ticketFilter==="upcoming"&&!p.windows.some(function(w){
+      var s=winState(w);return s==="before"||s==="unknown";}))return false;
+    return true;});
+}
+
+function perfCard(p){
+  var badge=perfBadge(p),cd=perfCountdown(p),start=parseDate(p.dateStart);
+  var sorted=sortedWindows(p.windows);
+  var active=sorted.filter(function(w){return winState(w)!=="closed";});
+  var closed=sorted.filter(function(w){return winState(w)==="closed";});
+  var shows=state.selectedDates.length>0
+    ?p.showtimes.filter(function(s){return state.selectedDates.indexOf(s.date)>=0;})
+    :p.showtimes;
+  var h='<li class="perf"><div class="perf-in">';
+  h+='<div class="date-block cat-'+p.category+'">'
+    +'<span class="ym">'+start.getFullYear()+"年"+(start.getMonth()+1)+"月</span>"
+    +'<span class="day font-display">'+start.getDate()+"日</span>"
+    +'<span class="dow">'+WEEKDAYS[start.getDay()]+"曜日</span>"
+    +(p.dateEnd!==p.dateStart?'<span class="until">〜'+esc(fmtDate(p.dateEnd))+"</span>":"")
+    +"</div>";
+  h+='<div class="perf-body"><h3 class="font-display">'+esc(p.title)+"</h3>";
+  h+='<p class="meta"><span class="cat cat-'+p.category+'">'+esc(CAT_LABEL[p.category])+"</span>"
+    +'<span><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="vertical-align:-2px"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/></svg> '+esc(p.venue)+"（"+esc(p.prefecture)+"）</span></p>";
+  if(p.priceText)h+='<p class="price">'+esc(p.priceText)+"</p>";
+  h+='<p class="pills">';
+  if(cd)h+='<span class="cd">'+esc(cd==="終了"||cd==="本日開催"||cd==="開催中"?cd:"公演まで "+cd)+"</span>";
+  h+='<span class="tone-'+badge.tone+'">'+esc(badge.label)+"</span></p>";
+  if(shows.length>0){
+    h+='<p class="showtimes">'+shows.slice(0,6).map(function(s){
+      return "<span>"+esc(fmtDate(s.date)+" "+s.time+"開演")+"</span>";}).join("");
+    if(shows.length>6)h+="<span>ほか"+(shows.length-6)+"公演</span>";
+    h+="</p>";}
+  if(p.note)h+='<p class="note">'+esc(p.note)+"</p>";
+  h+='<div class="sched"><h4 class="font-display"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 9a3 3 0 0 1 0 6v2a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-2a3 3 0 0 1 0-6V7a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2Z"/><path d="M13 5v2M13 17v2M13 11v2"/></svg> 申込スケジュール</h4>';
+  if(p.windows.length===0){
+    h+='<p class="none">受付情報は未登録です。</p>';
+  }else{
+    if(active.length>0)
+      h+='<ul class="win-list">'+active.map(function(w){return winRow(w,p.sourceUrl,null,null,p.sourceLabel);}).join("")+"</ul>";
+    else h+='<p class="none">受付はすべて終了しています。</p>';
+    if(closed.length>0){
+      var open=!!state.showClosed[p.id];
+      h+='<button type="button" class="closed-toggle" data-closed="'+p.id+'" aria-expanded="'+open+'">'
+        +(open?"終了した受付を閉じる":"終了した受付を見る（"+closed.length+"件）")
+        +(open?" ▴":" ▾")+"</button>";
+      if(open)h+='<ul class="win-list closed-list">'
+        +closed.map(function(w){return winRow(w,p.sourceUrl,null,null,p.sourceLabel);}).join("")+"</ul>";
+    }
+  }
+  h+="</div>";
+  if(p.sourceUrl)
+    h+='<div class="card-actions"><a class="src-link" href="'+esc(p.sourceUrl)
+      +'" target="_blank" rel="noreferrer" aria-label="'
+      +esc(p.title+"の"+(p.sourceLabel||"公式・詳細ページ")+"を開く")
+      +'">'+esc(p.sourceLabel||"公式・詳細ページ")+' ↗</a></div>';
+  return h+"</div></div></li>";
+}
+
+function renderResults(){
+  var list=filteredPerfs();
+  document.getElementById("resultsTitle").textContent=
+    state.selectedDates.length>0?"選んだ日に行ける公演":"これからの公演";
+  document.getElementById("resultsCount").textContent=list.length+"件";
+  var body=document.getElementById("resultsBody");
+  if(list.length===0){
+    body.innerHTML='<div class="empty">条件に合う公演がありません。日付や絞り込みを変えてみてください。</div>';
+    return;}
+  var groups=[];
+  list.forEach(function(p){
+    var d=parseDate(p.dateStart),key=d.getFullYear()+"-"+d.getMonth();
+    var last=groups[groups.length-1];
+    if(last&&last.key===key)last.items.push(p);
+    else groups.push({key:key,label:d.getFullYear()+"年"+(d.getMonth()+1)+"月",items:[p]});});
+  body.innerHTML=groups.map(function(g){
+    return '<div class="month-group"><h3 class="font-display">'+esc(g.label)
+      +'<span class="n">'+g.items.length+'件</span><span class="line" aria-hidden="true"></span></h3>'
+      +'<ul class="perf-list">'+g.items.map(perfCard).join("")+"</ul></div>";
+  }).join("");
+}
+
+function renderFilters(){
+  var cats=[["all","すべて","すべての種類"],["concert","ライブ",CAT_LABEL.concert],
+    ["stage","舞台",CAT_LABEL.stage],["event","イベント",CAT_LABEL.event]];
+  document.getElementById("catSeg").innerHTML=cats.map(function(c){
+    return '<button type="button" data-cat="'+c[0]+'" aria-label="'+esc(c[2])
+      +'" aria-pressed="'+(state.category===c[0])+'">'+esc(c[1])+"</button>";}).join("");
+  var prefs=[],seen={};
+  PERFS.forEach(function(p){if(!seen[p.prefecture]){seen[p.prefecture]=1;prefs.push(p.prefecture);}});
+  prefs.sort();
+  document.getElementById("prefSelect").innerHTML='<option value="all">すべての地域</option>'
+    +prefs.map(function(p){return '<option value="'+esc(p)+'"'
+      +(state.prefecture===p?" selected":"")+">"+esc(p)+"</option>";}).join("");
+  document.getElementById("ticketSelect").value=state.ticketFilter;
+  document.getElementById("showPast").checked=state.showPast;
+  document.getElementById("pastToggle").className="toggle"+(state.showPast?" on":"");
+  var dirty=state.selectedDates.length>0||state.category!=="all"||state.prefecture!=="all"
+    ||state.ticketFilter!=="all"||state.showPast;
+  document.getElementById("resetWrap").innerHTML=dirty
+    ?'<button type="button" class="reset-btn" id="resetBtn">✕ 絞り込みをリセット</button>':"";
+}
+
+function render(){renderCalendar();renderSchedule();renderFilters();renderResults();}
+
+document.addEventListener("click",function(e){
+  var t=e.target;
+  var dayBtn=t.closest?t.closest("[data-date]"):null;
+  if(dayBtn&&!dayBtn.disabled){
+    var key=dayBtn.getAttribute("data-date"),i=state.selectedDates.indexOf(key);
+    if(i>=0)state.selectedDates.splice(i,1);
+    else{state.selectedDates.push(key);state.selectedDates.sort();}
+    render();return;}
+  var catBtn=t.closest?t.closest("[data-cat]"):null;
+  if(catBtn){state.category=catBtn.getAttribute("data-cat");render();return;}
+  var closedBtn=t.closest?t.closest("[data-closed]"):null;
+  if(closedBtn){var id=closedBtn.getAttribute("data-closed");
+    state.showClosed[id]=!state.showClosed[id];renderResults();return;}
+  if(t.id==="clearDates"){state.selectedDates=[];render();return;}
+  if(t.id==="resetBtn"){
+    state.selectedDates=[];state.category="all";state.prefecture="all";
+    state.ticketFilter="all";state.showPast=false;render();return;}
+  if(t.id==="prevMonth"||t.id==="nextMonth"){
+    var cm=currentMonth(),total=cm.y*12+cm.m+(t.id==="prevMonth"?-1:1);
+    state.month={y:Math.floor(total/12),m:total%12};renderCalendar();return;}
+  if(t.id==="thisWeekend"){
+    var now=new Date(),dow=now.getDay(),sat=new Date(now);
+    sat.setDate(now.getDate()+((6-dow+7)%7));
+    var sun=new Date(sat);sun.setDate(sat.getDate()+1);
+    state.selectedDates=[toKey(sat),toKey(sun)].filter(function(d){return d>=todayKey();});
+    render();return;}
+  if(t.id==="weekendsOnly"){
+    var today=todayKey(),dates=[];
+    Object.keys(dateCount).forEach(function(k){
+      if(k<today)return;var d=parseDate(k).getDay();
+      if(d===0||d===6)dates.push(k);});
+    state.selectedDates=dates.sort();render();return;}
+});
+document.getElementById("prefSelect").addEventListener("change",function(e){
+  state.prefecture=e.target.value;render();});
+document.getElementById("ticketSelect").addEventListener("change",function(e){
+  state.ticketFilter=e.target.value;render();});
+document.getElementById("showPast").addEventListener("change",function(e){
+  state.showPast=e.target.checked;render();});
+
+render();
+</script>
+</body>
+</html>
